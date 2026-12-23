@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tarteel ML Android v1.1.0 — Authentic 604-Page Printed Madani Paper Mushaf
-   Full Offline 604 Madani Pages • 30 Juz • Hizb/Sajda • Page-Flip Swipes
+   Tarteel ML Android v1.2.0 — Exact Full-Screen Printed Madani Paper Mushaf
+   604 Pages • Zero Vertical Scroll Auto-Fit Typography • Illuminated Frame
    Native Android SpeechRecognizer + Hifz Ink Reveal + Mistake Haptics
    ========================================================================== */
 
@@ -9,7 +9,7 @@
 
   const SURAHS = window.TARTEEL_SURAHS || [];
   const META = window.MUSHAF_META || { pages: [], juz: [], hizbQuarters: [], sajdas: [] };
-  const STORAGE_KEY = 'tarteel_android_paper_v2';
+  const STORAGE_KEY = 'tarteel_android_madani_v3';
 
   const JUZ_NAMES_AR = [
     '', 'الجزء الأول', 'الجزء الثاني', 'الجزء الثالث', 'الجزء الرابع', 'الجزء الخامس',
@@ -21,9 +21,9 @@
   ];
 
   const defaultPrefs = {
-    theme: 'warm',
+    theme: 'madani',
     lang: 'ar',
-    fontSize: 23,
+    autoFit: true,
     locale: 'ar-SA',
     vibrateMistake: true,
     autoAdvance: true,
@@ -32,7 +32,7 @@
     lastPage: 1,
     lastSurah: 1,
     lastAyah: 1,
-    bookmarkedPages: [1, 2, 293, 562, 604],
+    bookmarkedPages: [1, 2, 3, 293, 604],
     stats: {
       todayDate: new Date().toISOString().slice(0, 10),
       todayAyahs: 0,
@@ -71,11 +71,11 @@
 
   const app = {
     quran: null,
-    flatAyahs: [],          // [{ idx, surah, ayah, page, juz, hizbQ, isSajda, surahAr, surahEn, d, t, norm, words }]
-    ayahKeyToIdx: new Map(), // "s:a" -> flat index
-    pagesList: [],          // pagesList[1..604] = [flatIdx, ...]
-    surahStartPage: {},     // surahNum -> pageNum
-    juzStartPage: {},       // juzNum -> pageNum
+    flatAyahs: [],
+    ayahKeyToIdx: new Map(),
+    pagesList: [],
+    surahStartPage: {},
+    juzStartPage: {},
     wordIndex: new Map(),
     activeScreen: 'mushaf',
     currentPage: prefs.lastPage || 1,
@@ -83,6 +83,7 @@
     currentAyah: prefs.lastAyah || 1,
     hifzMode: false,
     voiceSearchMode: false,
+    fullscreenMode: false,
     isListening: false,
     indexFilter: 'all',
     webRecognition: null,
@@ -116,11 +117,12 @@
       clearAll: 'مسح الكل',
       noMistakes: 'لا توجد أخطاء مسجلة بعد — أحسنت! عند حدوث خطأ أثناء التسميع سيظهر هنا لتراجعه.',
       settingsTitle: 'الإعدادات',
-      appearanceGroup: 'ورق المصحف والخط',
-      themeWarm: 'مصحف المدينة',
-      themeLight: 'ورق أبيض',
+      appearanceGroup: 'تصميم صفحة المصحف',
+      themeMadani: 'مصحف أزرق',
+      themeWarm: 'ورق كريمي',
       themeDark: 'ليلي هادئ',
-      fontSizeLabel: 'حجم خط المصحف',
+      autoFitLabel: 'ضبط تلقائي لملء الشاشة دون تمدد',
+      autoFitSub: 'يضبط حجم الخط تلقائياً لملء إطار الصفحة بالكامل',
       aiReciteGroup: 'التعرف الصوتي والتسميع',
       dialectLabel: 'محرك التعرف الصوتي',
       vibrateMistakeLabel: 'اهتزاز التنبيه عند الخطأ',
@@ -134,7 +136,7 @@
       languageLabel: 'لغة الواجهة',
       resetStatsLabel: 'إعادة ضبط الإحصائيات',
       resetBtn: 'إعادة ضبط',
-      aboutDesc: 'مصحف المدينة المنورة (604 صفحة) يعمل 100% دون إنترنت مع خوارزميات التعرف الصوتي من TarteelAI/tarteel-ml.',
+      aboutDesc: 'مصحف المدينة المنورة المطبوع (604 صفحة تملأ الشاشة بالكامل دون تمدد) مع التعرف الصوتي ووضع الحفظ.',
       navMushaf: 'المصحف',
       navSurahs: 'الفهرس',
       navProgress: 'الإحصائيات',
@@ -147,19 +149,18 @@
       manualSheetHint: 'أدخل ما تتلوه لتجربة التتبع الفوري أو اكتشاف الآية بدون استخدام المايكروفون:',
       applyRecite: 'تحقق الآن',
       discoverByText: 'اكتشف الآية',
-      hifzBanner: 'وضع الحفظ مفعّل — اتلُ لتظهر الكلمات بحبر المصحف أو انقر الآية لكشفها',
-      voiceSearchBanner: 'وضع اكتشاف الآية — اتلُ أي آية للانتقال إلى صفحتها في المصحف',
+      hifzBanner: 'وضع الحفظ — اتلُ لتظهر الكلمات بحبر المصحف أو انقر الآية لكشفها',
+      voiceSearchBanner: 'البحث الصوتي — اتلُ أي آية للانتقال إلى صفحتها',
       retryNow: 'أعد التسميع',
       meccan: 'مكية',
       medinan: 'مدنية',
-      ayahsWord: 'آياتها',
+      ayahsWord: 'آية',
       pageShort: 'ص',
       pageWord: 'صفحة',
-      hizbWord: 'الحزب',
     },
     en: {
       loadingQuran: 'Loading Madani Mushaf...',
-      dockHint: 'Tap mic to recite or swipe to turn pages',
+      dockHint: 'Tap mic to recite or swipe to flip pages',
       dockListening: 'Listening to your recitation...',
       dockVoiceSearch: 'Recite any verse to open its Mushaf page...',
       surahsTitle: 'Mushaf Index',
@@ -181,11 +182,12 @@
       clearAll: 'Clear All',
       noMistakes: 'No mistakes logged yet. Any recitation errors will appear here for review.',
       settingsTitle: 'Settings',
-      appearanceGroup: 'Mushaf Paper & Font',
-      themeWarm: 'Madani Cream',
-      themeLight: 'White Paper',
+      appearanceGroup: 'Mushaf Page Style',
+      themeMadani: 'Madani Blue',
+      themeWarm: 'Cream Paper',
       themeDark: 'Night Mode',
-      fontSizeLabel: 'Mushaf Font Size',
+      autoFitLabel: 'Auto-Fit Page to Screen (Zero Scroll)',
+      autoFitSub: 'Fits all lines cleanly inside the frame without scrolling',
       aiReciteGroup: 'Voice Recognition & Hifz',
       dialectLabel: 'Speech Recognition Locale',
       vibrateMistakeLabel: 'Mistake Vibration Alert',
@@ -199,7 +201,7 @@
       languageLabel: 'Interface Language',
       resetStatsLabel: 'Reset Statistics',
       resetBtn: 'Reset',
-      aboutDesc: '604-page Madani Mushaf working 100% offline with TarteelAI/tarteel-ml recitation matching.',
+      aboutDesc: '604-page printed Madani Mushaf auto-fitted to full screen without scrolling.',
       navMushaf: 'Mushaf',
       navSurahs: 'Index',
       navProgress: 'Progress',
@@ -212,15 +214,14 @@
       manualSheetHint: 'Type recited Arabic text to test live tracking or find its Mushaf page:',
       applyRecite: 'Verify Ayah',
       discoverByText: 'Find Page',
-      hifzBanner: 'Hifz Mode active — recite to reveal words on the paper page, or tap to peek',
-      voiceSearchBanner: 'Voice Search active — recite any verse to open its Mushaf page',
+      hifzBanner: 'Hifz Mode — recite to reveal words on the page, or tap to peek',
+      voiceSearchBanner: 'Voice Search — recite any verse to jump to its Mushaf page',
       retryNow: 'Retry in Hifz',
       meccan: 'Meccan',
       medinan: 'Medinan',
       ayahsWord: 'Ayahs',
       pageShort: 'p.',
       pageWord: 'Page',
-      hizbWord: 'Hizb',
     },
   };
 
@@ -250,7 +251,7 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2100);
   }
 
   function getSurahMeta(num) {
@@ -311,8 +312,7 @@
   }
 
   function compareSA(s1, a1, s2, a2) {
-    if (s1 !== s2) return s1 - s2;
-    return a1 - a2;
+    return s1 !== s2 ? s1 - s2 : a1 - a2;
   }
 
   function buildMushafIndex() {
@@ -323,12 +323,10 @@
     app.surahStartPage = {};
     app.juzStartPage = {};
 
-    const pageStarts = META.pages; // 0-indexed: pageStarts[0] = page 1 start [s, a]
+    const pageStarts = META.pages;
     const juzStarts = META.juz;
     const hizbMap = new Map();
-    META.hizbQuarters.forEach(([s, a], idx) => {
-      hizbMap.set(`${s}:${a}`, idx + 1); // 1..240
-    });
+    META.hizbQuarters.forEach(([s, a], idx) => hizbMap.set(`${s}:${a}`, idx + 1));
     const sajdaSet = new Set(META.sajdas.map(([s, a]) => `${s}:${a}`));
 
     let pPtr = 0;
@@ -359,19 +357,11 @@
         if (!app.juzStartPage[juzNum]) app.juzStartPage[juzNum] = pageNum;
 
         const rec = {
-          idx,
-          surah: s.num,
-          ayah: a,
-          page: pageNum,
-          juz: juzNum,
+          idx, surah: s.num, ayah: a, page: pageNum, juz: juzNum,
           hizbQ: hizbMap.get(key) || 0,
           isSajda: sajdaSet.has(key),
-          surahAr: s.ar,
-          surahEn: s.en,
-          d: entry.d,
-          t: entry.t,
-          norm,
-          words,
+          surahAr: s.ar, surahEn: s.en,
+          d: entry.d, t: entry.t, norm, words,
         };
 
         app.flatAyahs.push(rec);
@@ -425,16 +415,89 @@
       let overlap = 0;
       for (const qw of qWords) if (cSet.has(qw)) overlap++;
       const score = charSim * 0.68 + (qWords.length ? overlap / qWords.length : 0) * 0.32;
-      if (score >= 0.36) {
-        scored.push({ ...item, score: Math.min(1, score) });
-      }
+      if (score >= 0.36) scored.push({ ...item, score: Math.min(1, score) });
     }
     scored.sort((a, b) => b.score - a.score);
     return scored.slice(0, limit);
   }
 
   // =========================================================================
-  // Authentic Printed 604-Page Madani Paper Mushaf Renderer
+  // EXACT FULL-SCREEN ZERO-SCROLL AUTO-FIT ENGINE ("يملأ الشاشة ولا يتمدد")
+  // =========================================================================
+  function fitMushafPageToFrame() {
+    const stage = $('mushafStage');
+    const innerBox = $('paperInnerBox');
+    const textArea = $('paperTextArea');
+    if (!innerBox || !textArea || app.activeScreen !== 'mushaf') return;
+
+    if (!prefs.autoFit) {
+      stage.classList.add('manual-scroll');
+      textArea.style.fontSize = '22px';
+      textArea.style.lineHeight = '2.05';
+      return;
+    }
+
+    stage.classList.remove('manual-scroll');
+
+    const cs = getComputedStyle(innerBox);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availableH = Math.floor(innerBox.clientHeight - padY - 2);
+    if (availableH < 120) return;
+
+    const isOpening = app.currentPage === 1 || app.currentPage === 2;
+    const baseLineHeight = isOpening ? 2.15 : 1.78;
+    const maxFont = isOpening ? 30 : 26;
+    const minFont = 10.5;
+
+    textArea.style.lineHeight = String(baseLineHeight);
+
+    // Pass 1: Binary search largest fontSize that fits 100% inside availableH without overflowing
+    let lo = minFont;
+    let hi = maxFont;
+    let bestFont = minFont;
+
+    for (let iter = 0; iter < 12; iter++) {
+      const mid = (lo + hi) / 2;
+      textArea.style.fontSize = `${mid.toFixed(2)}px`;
+      if (textArea.scrollHeight <= availableH) {
+        bestFont = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+
+    textArea.style.fontSize = `${bestFont.toFixed(2)}px`;
+
+    // Pass 2: Fine-tune lineHeight upward so lines fill the full frame height gracefully (zero vertical gaps, zero overflow)
+    if (!isOpening && textArea.scrollHeight < availableH * 0.96) {
+      let lhLo = baseLineHeight;
+      let lhHi = 2.45;
+      let bestLh = baseLineHeight;
+      for (let iter = 0; iter < 8; iter++) {
+        const midLh = (lhLo + lhHi) / 2;
+        textArea.style.lineHeight = midLh.toFixed(3);
+        if (textArea.scrollHeight <= availableH) {
+          bestLh = midLh;
+          lhLo = midLh;
+        } else {
+          lhHi = midLh;
+        }
+      }
+      textArea.style.lineHeight = bestLh.toFixed(3);
+    }
+  }
+
+  let resizeTimer = null;
+  function scheduleFit() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      requestAnimationFrame(fitMushafPageToFrame);
+    }, 30);
+  }
+
+  // =========================================================================
+  // 604-Page Madani Printed Mushaf Renderer
   // =========================================================================
   function renderPaperPage(pageNum, focusSurah = null, focusAyah = null, flipDir = '') {
     if (!app.quran) return;
@@ -446,7 +509,6 @@
     const firstItem = app.flatAyahs[indices[0]];
     const lastItem = app.flatAyahs[indices[indices.length - 1]];
 
-    // Determine active ayah on this page
     if (focusSurah && focusAyah) {
       app.currentSurah = focusSurah;
       app.currentAyah = focusAyah;
@@ -460,12 +522,13 @@
     prefs.lastAyah = app.currentAyah;
     savePrefs();
 
-    // Update odd/even spine shading & iconic Opening Pages (1 & 2)
     const paperEl = $('paperPage');
-    paperEl.classList.remove('page-odd', 'page-even', 'opening-page', 'flip-anim-next', 'flip-anim-prev');
+    paperEl.classList.remove('page-odd', 'page-even', 'opening-page', 'centered-page', 'flip-anim-next', 'flip-anim-prev');
     paperEl.classList.add(p % 2 === 1 ? 'page-odd' : 'page-even');
     if (p === 1 || p === 2) {
       paperEl.classList.add('opening-page');
+    } else if (p >= 602) {
+      paperEl.classList.add('centered-page');
     }
     if (flipDir === 'next') {
       void paperEl.offsetWidth;
@@ -475,18 +538,12 @@
       paperEl.classList.add('flip-anim-prev');
     }
 
-    // Running Printed Header: Surah Name (Right), Hizb (Center), Juz Name (Left)
-    const headerSurahName = firstItem.surah === lastItem.surah
-      ? `سورة ${firstItem.surahAr}`
-      : `سورة ${firstItem.surahAr} — ${lastItem.surahAr}`;
-    $('paperHeaderSurah').textContent = headerSurahName;
+    // Exact Printed Mushaf Running Header: Juz on Right, Surah on Left (matching reference screenshot!)
     $('paperHeaderJuz').textContent = JUZ_NAMES_AR[firstItem.juz] || `الجزء ${arNum(firstItem.juz, true)}`;
-
-    const hizbNum = Math.min(60, Math.max(1, Math.ceil((p / 604) * 60)));
-    $('paperHeaderHizb').textContent = `${t('hizbWord')} ${arNum(hizbNum, true)}`;
-
-    $('topSurahName').textContent = prefs.lang === 'ar' ? firstItem.surahAr : firstItem.surahEn;
-    $('topPageBadge').textContent = `${t('pageShort')} ${arNum(p)}`;
+    const headerSurahName = firstItem.surah === lastItem.surah
+      ? `سُورَةُ ${firstItem.surahAr}`
+      : `سُورَةُ ${firstItem.surahAr}`;
+    $('paperHeaderSurah').textContent = headerSurahName;
     $('paperPageNumber').textContent = arNum(p, true);
 
     $('prevPageBtn').disabled = p <= 1;
@@ -496,13 +553,11 @@
     $('bookmarkPageBtn').classList.toggle('bookmarked', isBookmarked);
     $('bookmarkPageBtn').setAttribute('aria-pressed', String(isBookmarked));
 
-    // Build continuous justified Mushaf text flow with inline Surah banners & Basmalah
     const chunks = [];
     for (let k = 0; k < indices.length; k++) {
       const item = app.flatAyahs[indices[k]];
       const sMeta = getSurahMeta(item.surah);
 
-      // Insert ornate Surah header cartouche whenever Ayah 1 starts on this page
       if (item.ayah === 1) {
         const typeAr = sMeta.type === 'meccan' ? 'مكية' : 'مدنية';
         chunks.push(`
@@ -512,7 +567,6 @@
             <span class="banner-side-info">آياتها ${arNum(sMeta.ayahs, true)}</span>
           </div>
         `);
-        // Centered Bismillah for every Surah except Al-Fatihah (already ayah 1) and At-Tawbah (9)
         if (item.surah !== 1 && item.surah !== 9) {
           chunks.push('<span class="mushaf-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</span>');
         }
@@ -540,12 +594,12 @@
     area.innerHTML = chunks.join('');
     area.classList.toggle('hifz-active', app.hifzMode);
 
-    $('mushafStage').scrollTop = 0;
     updateDockHeader();
-    if (!app.isListening) {
-      $('dockTranscript').textContent = t('dockHint');
-    }
+    if (!app.isListening) $('dockTranscript').textContent = t('dockHint');
     updateResumeBanner();
+
+    // Immediately auto-fit typography so the entire page fills the illuminated frame with ZERO scroll!
+    fitMushafPageToFrame();
   }
 
   function setActiveAyahOnPage(surahNum, ayahNum) {
@@ -557,10 +611,7 @@
 
     document.querySelectorAll('.inline-ayah.active-ayah').forEach((el) => el.classList.remove('active-ayah'));
     const el = $(`ayah-${surahNum}-${ayahNum}`);
-    if (el) {
-      el.classList.add('active-ayah');
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    if (el) el.classList.add('active-ayah');
     updateDockHeader();
   }
 
@@ -600,6 +651,7 @@
     } else {
       banner.hidden = true;
     }
+    scheduleFit();
   }
 
   // =========================================================================
@@ -611,10 +663,7 @@
     $('dockTranscript').textContent = cleaned;
 
     if (app.voiceSearchMode) {
-      if (isFinal) {
-        const matches = searchAyahsByVoice(cleaned, 5);
-        showVoiceMatchesSheet(matches);
-      }
+      if (isFinal) showVoiceMatchesSheet(searchAyahsByVoice(cleaned, 5));
       return;
     }
 
@@ -700,7 +749,6 @@
           const nextItem = app.flatAyahs[curIdx + 1];
           setTimeout(() => {
             if (nextItem.page !== app.currentPage) {
-              // Automatically turn the paper Mushaf page!
               renderPaperPage(nextItem.page, nextItem.surah, nextItem.ayah, 'next');
             } else {
               setActiveAyahOnPage(nextItem.surah, nextItem.ayah);
@@ -795,8 +843,8 @@
     const level = Math.max(0.1, Math.min(1, (rmsDb + 2) / 11));
     const weights = [0.55, 0.85, 1.0, 0.85, 0.55];
     bars.forEach((bar, idx) => {
-      const h = Math.round(4 + level * 12 * weights[idx] * (0.8 + Math.random() * 0.35));
-      bar.style.height = `${Math.min(16, h)}px`;
+      const h = Math.round(4 + level * 10 * weights[idx] * (0.8 + Math.random() * 0.35));
+      bar.style.height = `${Math.min(14, h)}px`;
     });
   }
 
@@ -873,12 +921,13 @@
     for (const id of ['pageJumpBackdrop', 'voiceSheetBackdrop', 'manualSheetBackdrop']) {
       if (!$(id).hidden) { $(id).hidden = true; return true; }
     }
+    if (app.fullscreenMode) { toggleFullscreen(false); return true; }
     if (app.activeScreen !== 'mushaf') { switchScreen('mushaf'); return true; }
     return false;
   };
 
   // =========================================================================
-  // Index (Surahs / 30 Juz / Bookmarked Pages) & Progress Rendering
+  // Index & Progress Rendering
   // =========================================================================
   function updateResumeBanner() {
     const meta = getSurahMeta(app.currentSurah);
@@ -892,7 +941,6 @@
     const q = normAr(raw);
     const listEl = $('surahList');
 
-    // Quick page number jump match if user typed 1..604
     const maybePage = Number(raw);
     if (raw && Number.isInteger(maybePage) && maybePage >= 1 && maybePage <= 604) {
       const idxList = app.pagesList[maybePage];
@@ -1021,8 +1069,16 @@
   }
 
   // =========================================================================
-  // Theme, Language & Screen Switching
+  // Theme, Fullscreen, Language & Screen Switching
   // =========================================================================
+  function toggleFullscreen(forceVal) {
+    app.fullscreenMode = typeof forceVal === 'boolean' ? forceVal : !app.fullscreenMode;
+    $('appShell').classList.toggle('fullscreen-mushaf', app.fullscreenMode);
+    $('fullscreenToggleBtn').classList.toggle('active', app.fullscreenMode);
+    $('fullscreenToggleBtn').setAttribute('aria-pressed', String(app.fullscreenMode));
+    scheduleFit();
+  }
+
   function applyTheme(theme) {
     prefs.theme = theme;
     document.documentElement.setAttribute('data-theme', theme);
@@ -1032,10 +1088,10 @@
     savePrefs();
     if (hasNative()) {
       const palette = {
-        warm: [false, '#F1E8D4', '#FFFDF7'],
-        light: [false, '#EEF1F0', '#FFFFFF'],
-        dark: [true, '#0C120F', '#17231E'],
-      }[theme] || [false, '#F1E8D4', '#FFFDF7'];
+        madani: [false, '#FFFFFF', '#FFFFFF'],
+        warm: [false, '#FAF4E6', '#FFFDF7'],
+        dark: [true, '#0C1412', '#152320'],
+      }[theme] || [false, '#FFFFFF', '#FFFFFF'];
       window.AndroidTarteel.setSystemBars(palette[0], palette[1], palette[2]);
     }
   }
@@ -1062,14 +1118,6 @@
     }
   }
 
-  function applyFontSize(size) {
-    prefs.fontSize = Number(size) || 23;
-    document.documentElement.style.setProperty('--quran-size', `${prefs.fontSize}px`);
-    $('fontSizeVal').textContent = `${prefs.fontSize}px`;
-    $('fontSizeSlider').value = String(prefs.fontSize);
-    savePrefs();
-  }
-
   function switchScreen(screenName) {
     app.activeScreen = screenName;
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${screenName}`; });
@@ -1078,28 +1126,27 @@
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
+    if (screenName === 'mushaf') scheduleFit();
     if (screenName === 'progress') renderProgressScreen();
     if (screenName === 'surahs') renderIndexList();
   }
 
   // =========================================================================
-  // Event Binding (including Real Arabic Book Swipe Page-Turning)
+  // Event Binding
   // =========================================================================
   function bindEvents() {
     document.querySelectorAll('.bnav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
     });
 
-    // Paper Mushaf Topbar & Running Header Clicks
-    $('mushafPageJumpBtn').addEventListener('click', openPageJumpSheet);
     $('pageMedallionBtn').addEventListener('click', openPageJumpSheet);
     $('paperHeaderJuz').addEventListener('click', openPageJumpSheet);
     $('paperHeaderSurah').addEventListener('click', () => switchScreen('surahs'));
-
     $('prevPageBtn').addEventListener('click', () => flipPage(-1));
     $('nextPageBtn').addEventListener('click', () => flipPage(1));
+    $('fullscreenToggleBtn').addEventListener('click', () => toggleFullscreen());
 
-    // Touch Swipe Gestures (Arabic RTL book: swipe Left->Right = next page, Right->Left = prev page)
+    // Natural Arabic Book Touch Swipe (Swipe Right -> Next Page, Swipe Left -> Prev Page)
     let touchStartX = 0;
     let touchStartY = 0;
     const stage = $('mushafStage');
@@ -1112,13 +1159,12 @@
       if (!e.changedTouches.length) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx > 0) flipPage(1);  // Arabic book: swipe right reveals next page
-        else flipPage(-1);        // swipe left returns to previous page
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx > 0) flipPage(1);
+        else flipPage(-1);
       }
     }, { passive: true });
 
-    // Hifz, Voice Search, Page Bookmark
     $('hifzToggleBtn').addEventListener('click', () => {
       app.hifzMode = !app.hifzMode;
       if (app.hifzMode) app.voiceSearchMode = false;
@@ -1143,6 +1189,16 @@
       updateDockHeader();
     });
 
+    $('contextBannerCloseBtn').addEventListener('click', () => {
+      app.hifzMode = false;
+      app.voiceSearchMode = false;
+      $('hifzToggleBtn').classList.remove('active');
+      $('voiceSearchToggleBtn').classList.remove('active');
+      $('paperTextArea').classList.remove('hifz-active');
+      updateContextBanner();
+      updateDockHeader();
+    });
+
     $('bookmarkPageBtn').addEventListener('click', () => {
       const idx = prefs.bookmarkedPages.indexOf(app.currentPage);
       if (idx >= 0) prefs.bookmarkedPages.splice(idx, 1);
@@ -1155,7 +1211,6 @@
         : (prefs.lang === 'ar' ? 'تمت إزالة العلامة المرجعية' : 'Bookmark removed'));
     });
 
-    // Tap inline ayah on the paper page to select or peek in Hifz mode
     $('paperTextArea').addEventListener('click', (e) => {
       const ayahEl = e.target.closest('.inline-ayah');
       if (!ayahEl) return;
@@ -1190,13 +1245,12 @@
     $('juzQuickGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.juz-cell-btn');
       if (!btn) return;
-      const j = Number(btn.dataset.juz);
-      const p = app.juzStartPage[j] || 1;
+      const p = app.juzStartPage[Number(btn.dataset.juz)] || 1;
       $('pageJumpBackdrop').hidden = true;
       renderPaperPage(p);
     });
 
-    // Floating Recite Pill
+    // Recitation Strip
     $('mainMicBtn').addEventListener('click', () => {
       if (app.isListening) stopListening();
       else startListening();
@@ -1214,7 +1268,7 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(prefs.lang === 'ar' ? 'تم نسخ الآية' : 'Ayah copied'));
     });
 
-    // Voice Matches Sheet
+    // Voice & Manual Sheets
     $('closeVoiceSheetBtn').addEventListener('click', () => { $('voiceSheetBackdrop').hidden = true; });
     $('voiceSheetBackdrop').addEventListener('click', (e) => {
       if (e.target === $('voiceSheetBackdrop')) $('voiceSheetBackdrop').hidden = true;
@@ -1229,7 +1283,6 @@
       jumpToAyah(Number(card.dataset.jumpS), Number(card.dataset.jumpA));
     });
 
-    // Manual Practice Sheet
     $('closeManualSheetBtn').addEventListener('click', () => { $('manualSheetBackdrop').hidden = true; });
     $('manualSheetBackdrop').addEventListener('click', (e) => {
       if (e.target === $('manualSheetBackdrop')) $('manualSheetBackdrop').hidden = true;
@@ -1266,11 +1319,8 @@
     $('surahList').addEventListener('click', (e) => {
       const row = e.target.closest('.surah-row');
       if (!row) return;
-      if (row.dataset.openPage) {
-        renderPaperPage(Number(row.dataset.openPage));
-      } else if (row.dataset.openSurah) {
-        jumpToAyah(Number(row.dataset.openSurah), 1);
-      }
+      if (row.dataset.openPage) renderPaperPage(Number(row.dataset.openPage));
+      else if (row.dataset.openSurah) jumpToAyah(Number(row.dataset.openSurah), 1);
       switchScreen('mushaf');
     });
 
@@ -1294,7 +1344,12 @@
     document.querySelectorAll('.theme-opt').forEach((btn) => {
       btn.addEventListener('click', () => applyTheme(btn.dataset.themeOpt));
     });
-    $('fontSizeSlider').addEventListener('input', (e) => applyFontSize(e.target.value));
+    $('autoFitToggle').checked = prefs.autoFit;
+    $('autoFitToggle').addEventListener('change', (e) => {
+      prefs.autoFit = e.target.checked;
+      savePrefs();
+      scheduleFit();
+    });
     $('localeSettingSelect').value = prefs.locale;
     $('localeSettingSelect').addEventListener('change', (e) => { prefs.locale = e.target.value; savePrefs(); });
     $('vibrateMistakeToggle').checked = prefs.vibrateMistake;
@@ -1314,11 +1369,12 @@
       renderProgressScreen();
       toast(prefs.lang === 'ar' ? 'تمت إعادة ضبط الإحصائيات' : 'Statistics reset');
     });
+
+    window.addEventListener('resize', scheduleFit);
   }
 
   async function init() {
     applyTheme(prefs.theme);
-    applyFontSize(prefs.fontSize);
     applyLang(prefs.lang);
     bindEvents();
 
@@ -1329,6 +1385,11 @@
       renderPaperPage(app.currentPage, app.currentSurah, app.currentAyah);
       renderIndexList();
       renderProgressScreen();
+
+      // Re-fit right after bundled Amiri Quran TrueType font finishes loading
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleFit);
+      }
     } catch (_) {
       $('paperTextArea').innerHTML = '<div class="loading-box">تعذّر تحميل بيانات المصحف</div>';
     }

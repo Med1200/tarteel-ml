@@ -3,7 +3,7 @@
 منصة ويب تفاعلية مبنية على بيانات وخوارزميات مستودع [TarteelAI/tarteel-ml](https://github.com/TarteelAI/tarteel-ml)، وتعمل مباشرة على **GitHub Pages** دون الحاجة لخادم خلفي.
 
 **رابط الموقع المباشر:** https://med1200.github.io/tarteel-ml/
-**تحميل تطبيق الأندرويد (المصحف الورقي v1.1.0 APK):** https://med1200.github.io/tarteel-ml/downloads/Tarteel-ML-v1.1.0.apk
+**تحميل تطبيق الأندرويد (المصحف الورقي بملء الشاشة v1.2.0 APK):** https://med1200.github.io/tarteel-ml/downloads/Tarteel-ML-v1.2.0.apk
 
 ## تطبيق الأندرويد (مصحف المدينة الورقي 604 صفحة على طراز Tarteel)
 يتضمن المستودع تطبيق أندرويد أصلياً كاملاً (`android/` — `com.med1200.tarteelml`) متوافقاً مع أندرويد 7.0 إلى 15 (`minSdk 24` / `targetSdk 35`)، ويشمل:

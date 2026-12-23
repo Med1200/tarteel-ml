@@ -32,13 +32,13 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tarteel-ML-Android-APK-v1.1.0
-          path: android/build/Tarteel-ML-v1.1.0.apk
+          name: Tarteel-ML-Android-APK-v1.2.0
+          path: android/build/Tarteel-ML-v1.2.0.apk
           retention-days: 90
 
-      - name: Attach APK to v1.1.0 Release
+      - name: Attach APK to v1.2.0 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.1.0 >/dev/null 2>&1 || gh release create v1.1.0 --title "ترتيل ML — المصحف الورقي v1.1.0" --notes "إصدار مصحف المدينة المنورة الورقي الكامل (604 صفحة) مع التسميع الصوتي الذكي ووضع الحفظ."
-          gh release upload v1.1.0 android/build/Tarteel-ML-v1.1.0.apk --clobber
+          gh release view v1.2.0 >/dev/null 2>&1 || gh release create v1.2.0 --title "ترتيل ML — المصحف الورقي بملء الشاشة v1.2.0" --notes "تصميم مصحف المدينة الأزرق المزخرف مع ضبط تلقائي لملء الشاشة بالكامل دون تمدد أو تمرير عمودي."
+          gh release upload v1.2.0 android/build/Tarteel-ML-v1.2.0.apk --clobber

@@ -10,7 +10,7 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <color name="tarteel_bg">#F7F4ED</color>
+    <color name="tarteel_bg">#FFFFFF</color>
     <color name="tarteel_surface">#FFFFFF</color>
-    <color name="tarteel_emerald">#0E6B4F</color>
+    <color name="tarteel_emerald">#136C87</color>
 </resources>

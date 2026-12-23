@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        webView.setBackgroundColor(Color.parseColor("#F7F4ED"));
+        webView.setBackgroundColor(Color.parseColor("#FFFFFF"));
         webView.addJavascriptInterface(new TarteelJsBridge(), "AndroidTarteel");
 
         webView.setWebChromeClient(new WebChromeClient());
