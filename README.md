@@ -3,7 +3,7 @@
 منصة ويب تفاعلية مبنية على بيانات وخوارزميات مستودع [TarteelAI/tarteel-ml](https://github.com/TarteelAI/tarteel-ml)، وتعمل مباشرة على **GitHub Pages** دون الحاجة لخادم خلفي.
 
 **رابط الموقع المباشر:** https://med1200.github.io/tarteel-ml/
-**تحميل تطبيق الأندرويد (APK):** https://github.com/Med1200/tarteel-ml/releases/latest/download/Tarteel-ML-v1.0.0.apk
+**تحميل تطبيق الأندرويد (APK مباشرة):** https://med1200.github.io/tarteel-ml/downloads/Tarteel-ML-v1.0.0.apk
 
 ## تطبيق الأندرويد (على طراز Tarteel)
 يتضمن المستودع تطبيق أندرويد أصلياً كاملاً (`android/` — `com.med1200.tarteelml`) متوافقاً مع أندرويد 7.0 إلى 15 (`minSdk 24` / `targetSdk 35`)، ويشمل:
