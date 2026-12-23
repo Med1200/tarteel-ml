@@ -267,6 +267,18 @@ code {
   text-decoration: none;
 }
 
+.apk-dl-link {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.apk-dl-link:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #ffffff;
+}
+
 /* ==========================================================================
    Hero
    ========================================================================== */

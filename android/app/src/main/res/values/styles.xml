@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Tarteel" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tarteel_bg</item>
+        <item name="android:colorPrimary">@color/tarteel_emerald</item>
+        <item name="android:colorPrimaryDark">@color/tarteel_bg</item>
+        <item name="android:colorAccent">@color/tarteel_emerald</item>
+        <item name="android:statusBarColor">@color/tarteel_bg</item>
+        <item name="android:navigationBarColor">@color/tarteel_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <color name="tarteel_bg">#F7F4ED</color>
+    <color name="tarteel_surface">#FFFFFF</color>
+    <color name="tarteel_emerald">#0E6B4F</color>
+</resources>
