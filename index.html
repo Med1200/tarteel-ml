@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarteel ML Studio — ترتيل للذكاء الاصطناعي القرآني</title>
+  <meta name="description" content="منصة ويب تفاعلية مبنية على مستودع TarteelAI/tarteel-ml للتعرف الصوتي على التلاوة القرآنية، تقييم ومقارنة نماذج الكلام، معالجة الصوت 16kHz WAV، واستكشاف بيانات القرآن الكاملة.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E6B4F'/%3E%3Cpath d='M16 34h4v-8h-4v8zm8 6h4V20h-4v20zm8 8h4V14h-4v34zm8-10h4V22h-4v16zm8-4h4v-8h-4v8z' fill='%23F8F6F1'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="#recite" class="brand" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect width="32" height="32" rx="8" fill="currentColor" class="brand-bg"/>
+            <rect x="6" y="13" width="2.8" height="6" rx="1.4" fill="#F8F6F1"/>
+            <rect x="10.5" y="9" width="2.8" height="14" rx="1.4" fill="#F8F6F1"/>
+            <rect x="15" y="6" width="2.8" height="20" rx="1.4" fill="#D4A857"/>
+            <rect x="19.5" y="10" width="2.8" height="12" rx="1.4" fill="#F8F6F1"/>
+            <rect x="24" y="13" width="2.8" height="6" rx="1.4" fill="#F8F6F1"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong data-i18n="brandTitle">ترتيل ML</strong>
+          <small data-i18n="brandSub">TarteelAI / tarteel-ml</small>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="الأقسام الرئيسية" role="tablist">
+        <button class="nav-tab active" id="tabBtnRecite" role="tab" aria-selected="true" data-tab="recite" data-i18n="tabRecite">التعرف على التلاوة</button>
+        <button class="nav-tab" id="tabBtnCompare" role="tab" aria-selected="false" data-tab="compare" data-i18n="tabCompare">مقارنة النماذج</button>
+        <button class="nav-tab" id="tabBtnTools" role="tab" aria-selected="false" data-tab="tools" data-i18n="tabTools">البيانات والصوت</button>
+        <button class="nav-tab" id="tabBtnDocs" role="tab" aria-selected="false" data-tab="docs" data-i18n="tabDocs">دليل المستودع</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="langToggle" aria-label="تبديل اللغة">EN</button>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="تبديل المظهر" title="تبديل الوضع الليلي والنهاري">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="https://github.com/TarteelAI/tarteel-ml" target="_blank" rel="noopener noreferrer" class="repo-link" id="upstreamRepoLink" title="TarteelAI/tarteel-ml">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span class="repo-link-label">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Intro -->
+    <section class="hero" id="heroSection">
+      <div class="hero-copy">
+        <h1 data-i18n="heroTitle">استوديو ترتيل للذكاء الاصطناعي القرآني</h1>
+        <p class="hero-lead" data-i18n="heroLead">
+          واجهة ويب تفاعلية مبنية مباشرة على بيانات وخوارزميات مستودع
+          <a href="https://github.com/TarteelAI/tarteel-ml" target="_blank" rel="noopener noreferrer">TarteelAI/tarteel-ml</a>:
+          تعرّف على الآيات بالتلاوة الصوتية، قِس دقة المطابقة بخوارزمية Levenshtein، وحوّل التسجيلات إلى 16kHz WAV للتدريب مباشرة داخل المتصفح.
+        </p>
+      </div>
+      <div class="dataset-strip" id="datasetStrip" aria-live="polite">
+        <div class="stat-item">
+          <span class="stat-val" id="statSurahs">114</span>
+          <span class="stat-label" data-i18n="statSurahs">سورة</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-val" id="statAyahs">6,236</span>
+          <span class="stat-label" data-i18n="statAyahs">آية قرآنية</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-val" id="statStatus">...</span>
+          <span class="stat-label" data-i18n="statDataset">بيانات quran.json</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: RECITATION RECOGNITION & VERIFICATION -->
+    <section class="panel active" id="panel-recite" role="tabpanel" aria-labelledby="tabBtnRecite">
+      <div class="mode-bar">
+        <div class="segmented" role="group" aria-label="وضع التعرف على التلاوة">
+          <button type="button" class="seg-btn active" id="modeDiscoverBtn" data-recite-mode="discover" data-i18n="modeDiscover">اكتشاف الآية صوتياً</button>
+          <button type="button" class="seg-btn" id="modeVerifyBtn" data-recite-mode="verify" data-i18n="modeVerify">اختبار التسميع والتحقق</button>
+        </div>
+
+        <div class="locale-control">
+          <label for="speechLangSelect" data-i18n="speechLocaleLabel">نموذج الصوت:</label>
+          <select id="speechLangSelect" class="select-sm">
+            <option value="ar-SA">العربية — السعودية (ar-SA)</option>
+            <option value="ar-AE">العربية — الإمارات (ar-AE)</option>
+            <option value="ar-EG">العربية — مصر (ar-EG)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Verify Target Ayah Selector (shown only in verify mode) -->
+      <div class="card target-card" id="verifyTargetCard" hidden>
+        <div class="target-controls">
+          <div class="field">
+            <label for="verifySurahSelect" data-i18n="selectSurah">السورة</label>
+            <select id="verifySurahSelect" class="input-control"></select>
+          </div>
+          <div class="field field-sm">
+            <label for="verifyAyahSelect" data-i18n="selectAyah">الآية</label>
+            <select id="verifyAyahSelect" class="input-control"></select>
+          </div>
+          <div class="field field-actions">
+            <label class="checkbox-label">
+              <input type="checkbox" id="hifzMaskToggle">
+              <span data-i18n="hifzMask">وضع الحفظ (إخفاء النص)</span>
+            </label>
+            <button type="button" class="btn-ghost btn-sm" id="randomAyahBtn" data-i18n="randomAyah">آية عشوائية</button>
+          </div>
+        </div>
+
+        <div class="ayah-showcase" id="verifyAyahShowcase">
+          <div class="ayah-meta-row">
+            <span class="ayah-ref" id="verifyAyahRef">سورة الفاتحة — الآية 1</span>
+            <button type="button" class="btn-ghost btn-xs" id="revealHintBtn" hidden data-i18n="revealAyah">إظهار النص مؤقتاً</button>
+          </div>
+          <p class="quran-text" id="verifyAyahUthmani" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+          <p class="asr-ref-text" id="verifyAyahPlain" lang="ar" dir="rtl"></p>
+        </div>
+      </div>
+
+      <!-- Microphone + Waveform + Live Transcript Workspace -->
+      <div class="card studio-card">
+        <div class="studio-top">
+          <div class="mic-cluster">
+            <button type="button" class="mic-btn" id="micToggleBtn" aria-pressed="false">
+              <span class="mic-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </span>
+              <span id="micBtnLabel" data-i18n="startReciting">ابدأ التلاوة بالمايكروفون</span>
+            </button>
+            <span class="status-text" id="micStatusText" data-i18n="micReady">جاهز للاستماع أو الإدخال النصي</span>
+          </div>
+
+          <div class="recording-actions" id="recordingActions" hidden>
+            <audio id="recPlayback" controls class="audio-mini"></audio>
+            <button type="button" class="btn-secondary btn-sm" id="exportRecWavBtn" data-i18n="exportWav16k">تصدير 16kHz WAV</button>
+          </div>
+        </div>
+
+        <div class="waveform-wrap">
+          <canvas id="waveformCanvas" width="960" height="96" aria-label="الموجة الصوتية للتلاوة"></canvas>
+          <span class="waveform-caption" id="waveformCaption">16 kHz PCM • Web Audio Analyzer</span>
+        </div>
+
+        <div class="transcript-box">
+          <div class="transcript-header">
+            <label for="transcriptInput" data-i18n="transcriptLabel">النص الملتقط (أو اكتب تلاوة لاختبار المطابقة فوراً)</label>
+            <div class="transcript-tools">
+              <button type="button" class="btn-ghost btn-xs" id="clearTranscriptBtn" data-i18n="clear">مسح</button>
+              <button type="button" class="btn-primary btn-xs" id="runMatchBtn" data-i18n="analyzeNow">تحليل ومطابقة</button>
+            </div>
+          </div>
+          <textarea id="transcriptInput" rows="2" lang="ar" dir="rtl" placeholder="اتلُ آية بالمايكروفون أو اكتب نصاً مثل: قل هو الله أحد..."></textarea>
+
+          <div class="sample-chips" aria-label="أمثلة اختبار سريعة">
+            <span class="sample-label" data-i18n="quickSamples">تجربة سريعة:</span>
+            <button type="button" class="chip-btn" data-sample="الحمد لله رب العالمين">الفاتحة: ٢</button>
+            <button type="button" class="chip-btn" data-sample="قل هو الله احد الله الصمد">الإخلاص: ١–٢</button>
+            <button type="button" class="chip-btn" data-sample="الله لا اله الا هو الحي القيوم لا تاخذه سنه ولا نوم">آية الكرسي</button>
+            <button type="button" class="chip-btn" data-sample="انا اعطيناك الكوثر فصل لربك وانحر">الكوثر</button>
+            <button type="button" class="chip-btn" data-sample="اقرا باسم ربك الذي خلق">العلق: ١</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Area: Discover Mode -->
+      <div class="results-block" id="discoverResultsBlock">
+        <div class="section-head">
+          <h2 data-i18n="discoverResultsTitle">الآيات المطابقة في قاعدة بيانات ترتيل</h2>
+          <span class="meta-hint" id="discoverTimingHint"></span>
+        </div>
+        <div class="match-list" id="discoverMatchList">
+          <div class="empty-state" data-i18n="discoverEmpty">
+            ابدأ التلاوة بالمايكروفون أو اختر أحد الأمثلة السريعة أعلاه لاكتشاف الآية تلقائياً من بين 6,236 آية.
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Area: Verify Mode -->
+      <div class="results-block" id="verifyResultsBlock" hidden>
+        <div class="section-head">
+          <h2 data-i18n="verifyResultsTitle">تقرير التحقق من التلاوة (خوارزمية compare_models.py)</h2>
+          <span class="match-verdict" id="verifyVerdictBadge"></span>
+        </div>
+
+        <div class="metrics-row" id="verifyMetricsRow">
+          <div class="metric-tile">
+            <span class="metric-name" data-i18n="metricNormScore">دقة المطابقة (norm_score)</span>
+            <strong class="metric-val" id="mNormScore">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-name" data-i18n="metricLevenshtein">مسافة Levenshtein</span>
+            <strong class="metric-val" id="mEditDist">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-name" data-i18n="metricWer">معدل خطأ الكلمات (WER)</span>
+            <strong class="metric-val" id="mWer">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-name" data-i18n="metricCer">معدل خطأ الحروف (CER)</span>
+            <strong class="metric-val" id="mCer">—</strong>
+          </div>
+        </div>
+
+        <div class="card diff-card">
+          <div class="diff-legend">
+            <span class="legend-item"><i class="dot dot-ok"></i><span data-i18n="legendOk">مطابق</span></span>
+            <span class="legend-item"><i class="dot dot-sub"></i><span data-i18n="legendSub">استبدال / نطق مختلف</span></span>
+            <span class="legend-item"><i class="dot dot-del"></i><span data-i18n="legendDel">كلمة ناقصة</span></span>
+            <span class="legend-item"><i class="dot dot-ins"></i><span data-i18n="legendIns">كلمة زائدة</span></span>
+          </div>
+          <div class="word-diff-output quran-diff" id="verifyDiffOutput" lang="ar" dir="rtl">
+            <span class="muted-note" data-i18n="verifyEmpty">اتلُ الآية المختارة أو أدخل النص لرؤية التحليل كلمةً بكلمة.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPARE MODELS (PORT OF compare_models/compare_models.py) -->
+    <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tabBtnCompare" hidden>
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2 data-i18n="compareTitle">مقارنة نماذج التعرف الصوتي (compare_models.py)</h2>
+            <p class="subcopy" data-i18n="compareDesc">
+              يحاكي هذا المختبر سكريبت <code>compare_models/compare_models.py</code> في المستودع لحساب <code>score</code> و<code>norm_score</code> و<code>exact_match</code> بين نموذجين (مثل Google Speech و DeepSpeech) وتصدير النتائج بصيغة CSV.
+            </p>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="loadComparePresetBtn" data-i18n="loadPreset">تحميل مثال جاهز</button>
+        </div>
+
+        <div class="target-controls">
+          <div class="field">
+            <label for="cmpSurahSelect" data-i18n="selectSurah">السورة</label>
+            <select id="cmpSurahSelect" class="input-control"></select>
+          </div>
+          <div class="field field-sm">
+            <label for="cmpAyahSelect" data-i18n="selectAyah">الآية</label>
+            <select id="cmpAyahSelect" class="input-control"></select>
+          </div>
+          <div class="field">
+            <label for="cmpPartialThreshold" data-i18n="partialThreshold">عتبة التطابق الجزئي (%)</label>
+            <input type="number" id="cmpPartialThreshold" class="input-control" value="75" min="10" max="100" step="5">
+          </div>
+        </div>
+
+        <div class="ground-truth-bar">
+          <span class="gt-label" data-i18n="groundTruth">النص المرجعي (Ground Truth):</span>
+          <p class="quran-text quran-text-md" id="cmpGroundTruthUthmani" lang="ar" dir="rtl"></p>
+          <p class="asr-ref-text" id="cmpGroundTruthPlain" lang="ar" dir="rtl"></p>
+        </div>
+
+        <div class="two-col">
+          <div class="model-input-group">
+            <label for="cmpModelAInput">
+              <strong data-i18n="modelALabel">النموذج الأول — Google Cloud Speech (gs_result)</strong>
+            </label>
+            <textarea id="cmpModelAInput" rows="3" lang="ar" dir="rtl" placeholder="أدخل مخرجات النموذج الأول..."></textarea>
+          </div>
+          <div class="model-input-group">
+            <label for="cmpModelBInput">
+              <strong data-i18n="modelBLabel">النموذج الثاني — Mozilla DeepSpeech (ds_result)</strong>
+            </label>
+            <textarea id="cmpModelBInput" rows="3" lang="ar" dir="rtl" placeholder="أدخل مخرجات النموذج الثاني..."></textarea>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="runCompareBtn" data-i18n="runComparison">تشغيل المقارنة وإضافة للسجل</button>
+          <button type="button" class="btn-secondary" id="exportCompareCsvBtn" data-i18n="exportCsv">تصدير سجل النتائج CSV</button>
+          <button type="button" class="btn-ghost" id="clearCompareLogBtn" data-i18n="clearLog">مسح السجل</button>
+        </div>
+      </div>
+
+      <div class="two-col compare-results-grid" id="compareCardsGrid" hidden>
+        <div class="card model-result-card" id="modelAResultCard">
+          <div class="model-card-head">
+            <h3>Google Speech (GS)</h3>
+            <span class="verdict-pill" id="cmpABadge">—</span>
+          </div>
+          <div class="mini-metrics">
+            <div><span>norm_score</span><strong id="cmpANorm">—</strong></div>
+            <div><span>distance</span><strong id="cmpADist">—</strong></div>
+            <div><span>WER</span><strong id="cmpAWer">—</strong></div>
+          </div>
+          <div class="word-diff-output" id="cmpADiff" lang="ar" dir="rtl"></div>
+        </div>
+
+        <div class="card model-result-card" id="modelBResultCard">
+          <div class="model-card-head">
+            <h3>DeepSpeech (DS)</h3>
+            <span class="verdict-pill" id="cmpBBadge">—</span>
+          </div>
+          <div class="mini-metrics">
+            <div><span>norm_score</span><strong id="cmpBNorm">—</strong></div>
+            <div><span>distance</span><strong id="cmpBDist">—</strong></div>
+            <div><span>WER</span><strong id="cmpBWer">—</strong></div>
+          </div>
+          <div class="word-diff-output" id="cmpBDiff" lang="ar" dir="rtl"></div>
+        </div>
+      </div>
+
+      <div class="card" id="compareHistoryCard" hidden>
+        <div class="section-head">
+          <h3 data-i18n="compareHistoryTitle">جدول نتائج التجارب (متوافق مع مخرجات compare_models.py)</h3>
+          <span class="meta-hint" id="compareAvgSummary"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="compareHistoryTable">
+            <thead>
+              <tr>
+                <th>surah:ayah</th>
+                <th>gs_score</th>
+                <th>gs_norm_score</th>
+                <th>gs_exact</th>
+                <th>ds_score</th>
+                <th>ds_norm_score</th>
+                <th>ds_exact</th>
+              </tr>
+            </thead>
+            <tbody id="compareHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DATASET EXPLORER & 16kHz AUDIO PREPROCESSOR -->
+    <section class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tabBtnTools" hidden>
+      <!-- 16kHz Audio Preprocessor -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2 data-i18n="audioToolTitle">معالج الصوت للتدريب — 16kHz 16-bit Mono WAV</h2>
+            <p class="subcopy" data-i18n="audioToolDesc">
+              نسخة متصفح مباشرة من <code>preprocess_data.py</code> و<code>utils/audio.py</code>: يفحص خلو التسجيل من الصمت ويعيد تشكيل التردد إلى 16,000 هرتز قناة أحادية جاهزة لتدريب DeepSpeech أو Whisper.
+            </p>
+          </div>
+        </div>
+
+        <div class="dropzone" id="audioDropzone" tabindex="0" role="button" aria-label="اختر ملفاً صوتياً أو اسحبه هنا">
+          <input type="file" id="audioFileInput" accept="audio/*" hidden>
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <p data-i18n="dropzonePrompt">اسحب ملفاً صوتياً (MP3 / WAV / M4A / WebM) أو انقر للاختيار</p>
+          <span class="meta-hint" data-i18n="dropzoneLocalNote">تتم المعالجة محلياً داخل المتصفح بالكامل عبر Web Audio API دون رفع أي ملفات لخوادم خارجية.</span>
+        </div>
+
+        <div class="audio-info-panel" id="audioInfoPanel" hidden>
+          <div class="metrics-row">
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="audioOrigRate">التردد الأصلي</span>
+              <strong class="metric-val" id="audioOrigRate">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="audioDuration">المدة</span>
+              <strong class="metric-val" id="audioDuration">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="audioChannels">القنوات</span>
+              <strong class="metric-val" id="audioChannels">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="audioEmptyCheck">فحص الصمت (is_empty)</span>
+              <strong class="metric-val" id="audioEmptyCheck">—</strong>
+            </div>
+          </div>
+
+          <canvas id="staticWaveCanvas" width="960" height="84" class="static-wave"></canvas>
+
+          <div class="action-row">
+            <audio id="audioToolPreview" controls class="audio-mini"></audio>
+            <button type="button" class="btn-primary" id="download16kWavBtn" data-i18n="download16k">تحويل وتحميل 16kHz Mono WAV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alphabet & Vocabulary Generator -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2 data-i18n="vocabToolTitle">مولّد الأبجدية والمفردات وملف DeepSpeech CSV</h2>
+            <p class="subcopy" data-i18n="vocabToolDesc">
+              تنفيذ مباشر في المتصفح لملفات <code>generate_alphabet.py</code> و<code>generate_vocabulary.py</code> و<code>generate_csv_deepspeech.py</code> على بيانات <code>data/quran.json</code> الحقيقية.
+            </p>
+          </div>
+        </div>
+
+        <div class="target-controls">
+          <div class="field">
+            <label for="toolsScopeSelect" data-i18n="toolsScopeLabel">نطاق البيانات</label>
+            <select id="toolsScopeSelect" class="input-control">
+              <option value="all">القرآن الكريم كاملاً (114 سورة — 6,236 آية)</option>
+            </select>
+          </div>
+          <div class="field field-actions">
+            <button type="button" class="btn-primary btn-sm" id="runCorpusStatsBtn" data-i18n="computeCorpus">استخراج الأبجدية والمفردات</button>
+          </div>
+        </div>
+
+        <div class="corpus-results" id="corpusResults" hidden>
+          <div class="metrics-row">
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="corpusAyahs">عدد الآيات</span>
+              <strong class="metric-val" id="cAyahs">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="corpusChars">الحروف الفريدة (alphabet)</span>
+              <strong class="metric-val" id="cAlphabetCount">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="corpusTotalWords">إجمالي الكلمات</span>
+              <strong class="metric-val" id="cTotalWords">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name" data-i18n="corpusUniqueWords">المفردات الفريدة</span>
+              <strong class="metric-val" id="cUniqueWords">—</strong>
+            </div>
+          </div>
+
+          <div class="alphabet-grid" id="alphabetGrid" aria-label="الأبجدية العربية المستخرجة"></div>
+
+          <div class="action-row">
+            <button type="button" class="btn-secondary btn-sm" id="dlAlphabetBtn">تحميل alphabet.txt</button>
+            <button type="button" class="btn-secondary btn-sm" id="dlVocabBtn">تحميل vocabulary.txt</button>
+            <button type="button" class="btn-secondary btn-sm" id="dlDeepSpeechCsvBtn">تحميل deepspeech_sample.csv</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dataset JSON Explorer -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2 data-i18n="explorerTitle">مستكشف بيانات quran.json (النص العثماني مقابل نص التدريب)</h2>
+            <p class="subcopy" data-i18n="explorerDesc">
+              استعرض النص العثماني (<code>displayText</code>) والنص الإملائي المجرّد من التشكيل (<code>text</code>) المستخدم لتدريب نماذج التعرف الصوتي.
+            </p>
+          </div>
+        </div>
+
+        <div class="target-controls">
+          <div class="field">
+            <label for="explorerSurahSelect" data-i18n="selectSurah">السورة</label>
+            <select id="explorerSurahSelect" class="input-control"></select>
+          </div>
+          <div class="field">
+            <label for="explorerSearchInput" data-i18n="filterAyahs">تصفية الآيات</label>
+            <input type="search" id="explorerSearchInput" class="input-control" placeholder="ابحث بكلمة أو رقم آية...">
+          </div>
+        </div>
+
+        <div class="explorer-list" id="explorerList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REPOSITORY PIPELINE & DOCS -->
+    <section class="panel" id="panel-docs" role="tabpanel" aria-labelledby="tabBtnDocs" hidden>
+      <div class="card">
+        <h2 data-i18n="docsPipelineTitle">خط أنابيب التعلم الآلي في TarteelAI/tarteel-ml</h2>
+        <p class="subcopy" data-i18n="docsPipelineDesc">
+          يضم المستودع الأصلي أدوات Python لمعالجة تسجيلات التلاوة وتدريب نماذج تحويل الصوت إلى نص قرآني (DeepSpeech و Keras Seq2Seq). فيما يلي مراحل خط العمل والأوامر الجاهزة للتشغيل المحلي.
+        </p>
+
+        <ol class="pipeline-steps">
+          <li>
+            <span class="step-num">01</span>
+            <div>
+              <h3 data-i18n="pipe1Title">تحميل البيانات (download.py)</h3>
+              <p data-i18n="pipe1Desc">تنزيل مجموعة بيانات ترتيل الصوتية (تلاوات المستخدمين المرتبطة برقم السورة والآية).</p>
+              <div class="code-line"><code>python3 download.py --help</code><button type="button" class="copy-btn" data-copy="python3 download.py --help">نسخ</button></div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <div>
+              <h3 data-i18n="pipe2Title">تنظيف الصوت وتوحيد التردد (preprocess_data.py)</h3>
+              <p data-i18n="pipe2Desc">حذف الملفات الفارغة وتحويل كافة التسجيلات إلى WAV أحادي 16-bit بتردد 16000 Hz باستخدام FFmpeg وPydub.</p>
+              <div class="code-line"><code>python3 preprocess_data.py -i ./raw_audio -o ./clean_audio --sample-rate 16000</code><button type="button" class="copy-btn" data-copy="python3 preprocess_data.py -i ./raw_audio -o ./clean_audio --sample-rate 16000">نسخ</button></div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <div>
+              <h3 data-i18n="pipe3Title">تقسيم البيانات وتوليد قوائم DeepSpeech</h3>
+              <p data-i18n="pipe3Desc">تقسيم البيانات إلى Train / Val / Test وتوليد <code>alphabet.txt</code> وملفات CSV المتوافقة مع Mozilla DeepSpeech.</p>
+              <div class="code-line"><code>python3 generate_alphabet.py -o ./out && python3 create_train_test_split.py --help</code><button type="button" class="copy-btn" data-copy="python3 generate_alphabet.py -o ./out && python3 create_train_test_split.py --help">نسخ</button></div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">04</span>
+            <div>
+              <h3 data-i18n="pipe4Title">التدريب ومقارنة النماذج (training/ &amp; compare_models/)</h3>
+              <p data-i18n="pipe4Desc">تدريب نماذج Keras / Seq2Seq / DeepSpeech ثم مقارنة دقة التعرف باستخدام مسافة Levenshtein المطبّعة.</p>
+              <div class="code-line"><code>python3 compare_models/compare_models.py --directory ./data --ds-config compare_models/ds_config.yaml --random 100</code><button type="button" class="copy-btn" data-copy="python3 compare_models/compare_models.py --directory ./data --ds-config compare_models/ds_config.yaml --random 100">نسخ</button></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="docsStructureTitle">ملفات المستودع الأصلي</h2>
+        <div class="repo-files-grid" id="repoFilesGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="docsQuickstartTitle">التثبيت السريع لمشروع Python</h2>
+        <pre class="code-block"><code>git clone https://github.com/TarteelAI/tarteel-ml.git
+cd tarteel-ml
+sudo apt install ffmpeg
+pip3 install -r requirements.txt</code></pre>
+        <p class="subcopy note-gh-pages" data-i18n="docsPagesNote">
+          ملاحظة: يستضيف GitHub Pages مواقع ثابتة (HTML/CSS/JS)، لذلك جرى بناء محرك المطابقة ومحلل الصوت 16kHz WAV ومولّد الأبجدية بالكامل بتقنيات الويب (Web Speech API + Web Audio API + Levenshtein) للعمل الفوري دون خادم، مع توفير كامل أوامر Python أعلاه لتدريب النماذج محلياً أو على GPU.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footerCopy">
+        مبني على بيانات ومنهجية مستودع
+        <a href="https://github.com/TarteelAI/tarteel-ml" target="_blank" rel="noopener noreferrer">TarteelAI/tarteel-ml</a>
+        (رخصة MIT) — يعمل بالكامل على GitHub Pages.
+      </p>
+      <a href="https://www.tarteel.ai" target="_blank" rel="noopener noreferrer" class="footer-link">tarteel.ai ↗</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/surahs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
