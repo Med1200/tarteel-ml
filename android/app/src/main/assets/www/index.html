@@ -3,138 +3,148 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>ترتيل ML — Tarteel Android</title>
+  <title>ترتيل ML — المصحف الورقي الذكي</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E6B4F'/%3E%3Cpath d='M16 34h4v-8h-4v8zm8 6h4V20h-4v20zm8 8h4V14h-4v34zm8-10h4V22h-4v16zm8-4h4v-8h-4v8z' fill='%23F8F6F1'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
   <div class="app-shell" id="appShell">
 
-    <!-- ==================== VIEW 1: MUSHAF & LIVE RECITATION ==================== -->
-    <section class="screen active" id="screen-mushaf" aria-label="المصحف والتلاوة">
-      <header class="app-bar">
-        <button type="button" class="surah-pill" id="mushafSurahBtn">
-          <span class="surah-pill-title" id="mushafSurahName">سورة الفاتحة</span>
-          <span class="surah-pill-sub" id="mushafSurahMeta">٧ آيات • مكية</span>
-          <svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+    <!-- ==================== VIEW 1: PRINTED PAPER MUSHAF (604 PAGES) ==================== -->
+    <section class="screen active" id="screen-mushaf" aria-label="المصحف الورقي">
+      <header class="mushaf-topbar">
+        <button type="button" class="topbar-chip" id="mushafPageJumpBtn" title="الانتقال إلى صفحة أو جزء">
+          <span id="topSurahName">الفاتحة</span>
+          <span class="chip-sep">•</span>
+          <span id="topPageBadge">ص ١</span>
         </button>
 
         <div class="bar-actions">
-          <button type="button" class="bar-icon-btn" id="hifzToggleBtn" aria-pressed="false" title="وضع الحفظ (إخفاء الآيات)">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="bar-icon-btn" id="hifzToggleBtn" aria-pressed="false" title="وضع الحفظ (إخفاء الكلمات)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
               <circle cx="12" cy="12" r="3"/>
             </svg>
           </button>
           <button type="button" class="bar-icon-btn" id="voiceSearchToggleBtn" aria-pressed="false" title="اكتشاف أي آية بالصوت">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
           </button>
-          <button type="button" class="bar-icon-btn" id="bookmarkSurahBtn" aria-pressed="false" title="حفظ في المفضلة">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="bar-icon-btn" id="bookmarkPageBtn" aria-pressed="false" title="علامة مرجعية لهذه الصفحة">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
             </svg>
           </button>
         </div>
       </header>
 
-      <!-- Mode Context Strip (Hifz / Voice Search / Mistake Banner) -->
+      <!-- Context Banner (Hifz / Voice Search) -->
       <div class="context-banner" id="contextBanner" hidden>
         <span id="contextBannerText"></span>
         <button type="button" class="banner-action" id="contextBannerBtn" hidden></button>
       </div>
 
-      <!-- Scrollable Mushaf Canvas -->
-      <div class="mushaf-scroll" id="mushafScroll">
-        <div class="surah-ornament" id="surahOrnament">
-          <span class="ornament-num" id="ornamentNum">١</span>
-          <h1 class="ornament-name" id="ornamentName">سُورَةُ الفَاتِحَة</h1>
-          <span class="ornament-sub" id="ornamentSub">مكية • ٧ آيات</span>
-        </div>
+      <!-- Authentic Paper Mushaf Page Viewport (Swipeable left/right like a real book) -->
+      <div class="mushaf-stage" id="mushafStage">
+        <article class="paper-page page-odd" id="paperPage" lang="ar" dir="rtl">
+          <!-- Printed Mushaf Running Header (Surah on Right, Juz on Left) -->
+          <div class="paper-running-header">
+            <button type="button" class="running-meta-btn" id="paperHeaderSurah">سورة الفاتحة</button>
+            <span class="running-hizb" id="paperHeaderHizb">الحزب ١</span>
+            <button type="button" class="running-meta-btn" id="paperHeaderJuz">الجزء الأول</button>
+          </div>
 
-        <p class="bismillah-line" id="bismillahLine" hidden>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+          <!-- Classic Double-Line Ornamental Madani Frame -->
+          <div class="paper-outer-frame" id="paperOuterFrame">
+            <div class="paper-inner-frame" id="paperInnerFrame">
+              <div class="paper-text-area" id="paperTextArea">
+                <div class="loading-box" data-i18n="loadingQuran">جارٍ تحميل المصحف الشريف...</div>
+              </div>
+            </div>
+          </div>
 
-        <div class="mushaf-verses" id="mushafVerses" lang="ar" dir="rtl">
-          <div class="loading-box" data-i18n="loadingQuran">جارٍ تحميل المصحف الشريف...</div>
-        </div>
-
-        <div class="surah-nav-footer">
-          <button type="button" class="nav-surah-btn" id="prevSurahBtn">السورة السابقة</button>
-          <button type="button" class="nav-surah-btn" id="nextSurahBtn">السورة التالية</button>
-        </div>
+          <!-- Printed Mushaf Footer with Page Flip Controls & Ornate Page Number -->
+          <div class="paper-running-footer">
+            <button type="button" class="page-flip-btn" id="prevPageBtn" aria-label="الصفحة السابقة">‹</button>
+            <button type="button" class="page-medallion" id="pageMedallionBtn" title="الانتقال إلى صفحة">
+              <span id="paperPageNumber">١</span>
+            </button>
+            <button type="button" class="page-flip-btn" id="nextPageBtn" aria-label="الصفحة التالية">›</button>
+          </div>
+        </article>
       </div>
 
-      <!-- Floating Tarteel Recitation Dock -->
-      <div class="recite-dock" id="reciteDock">
-        <div class="dock-live-strip" id="dockLiveStrip">
-          <div class="dock-status-col">
+      <!-- Slim Floating Tarteel Recitation Pill -->
+      <div class="recite-pill-bar" id="reciteDock">
+        <button type="button" class="pill-side-btn" id="openManualInputBtn" title="إدخال نصي / تجربة التلاوة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+          </svg>
+        </button>
+
+        <div class="pill-center-status">
+          <div class="pill-ref-row">
             <span class="dock-active-ref" id="dockActiveRef">الفاتحة: ١</span>
-            <span class="dock-transcript" id="dockTranscript" data-i18n="dockHint">اضغط المايكروفون وابدأ التلاوة</span>
+            <div class="voice-bars" id="voiceBars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
           </div>
-          <div class="voice-bars" id="voiceBars" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
+          <span class="dock-transcript" id="dockTranscript" data-i18n="dockHint">اضغط المايكروفون وابدأ التلاوة</span>
         </div>
 
-        <div class="dock-controls">
-          <button type="button" class="dock-side-btn" id="openManualInputBtn" title="إدخال نصي / تجربة التلاوة">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2"/>
-              <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
-            </svg>
-          </button>
+        <button type="button" class="tarteel-mic-fab" id="mainMicBtn" aria-pressed="false" aria-label="بدء التلاوة بالمايكروفون">
+          <svg id="micSvgIdle" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <svg id="micSvgStop" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" hidden>
+            <rect x="6" y="6" width="12" height="12" rx="3"/>
+          </svg>
+        </button>
 
-          <button type="button" class="tarteel-mic-fab" id="mainMicBtn" aria-pressed="false" aria-label="بدء التلاوة بالمايكروفون">
-            <svg id="micSvgIdle" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="23"/>
-              <line x1="8" y1="23" x2="16" y2="23"/>
-            </svg>
-            <svg id="micSvgStop" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" hidden>
-              <rect x="6" y="6" width="12" height="12" rx="3"/>
-            </svg>
-          </button>
-
-          <button type="button" class="dock-side-btn" id="shareAyahBtn" title="مشاركة الآية الحالية">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"/>
-              <circle cx="6" cy="12" r="3"/>
-              <circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-            </svg>
-          </button>
-        </div>
+        <button type="button" class="pill-side-btn" id="shareAyahBtn" title="مشاركة الآية الحالية">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </button>
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: SURAHS & BOOKMARKS ==================== -->
-    <section class="screen" id="screen-surahs" aria-label="فهرس السور" hidden>
+    <!-- ==================== VIEW 2: SURAHS, JUZ & BOOKMARKS ==================== -->
+    <section class="screen" id="screen-surahs" aria-label="فهرس السور والأجزاء" hidden>
       <header class="app-bar">
-        <h2 class="screen-title" data-i18n="surahsTitle">السور والمفضلة</h2>
-        <span class="badge-count">114</span>
+        <h2 class="screen-title" data-i18n="surahsTitle">فهرس المصحف</h2>
+        <span class="badge-count">604 ص</span>
       </header>
 
       <div class="screen-body">
         <button type="button" class="resume-card" id="resumeLastCard">
           <div>
-            <span class="resume-kicker" data-i18n="continueReading">متابعة آخر تلاوة</span>
-            <strong id="resumeLastTitle">سورة الفاتحة — الآية ١</strong>
+            <span class="resume-kicker" data-i18n="continueReading">متابعة آخر صفحة</span>
+            <strong id="resumeLastTitle">صفحة ١ — سورة الفاتحة</strong>
           </div>
           <span class="resume-arrow">←</span>
         </button>
 
         <div class="search-wrap">
-          <input type="search" id="surahSearchInput" class="search-input" placeholder="ابحث عن سورة (مثل: البقرة، يس، الملك)...">
+          <input type="search" id="surahSearchInput" class="search-input" placeholder="ابحث عن سورة أو رقم صفحة (1 - 604)...">
         </div>
 
         <div class="filter-row" role="group">
-          <button type="button" class="filter-chip active" data-filter="all" data-i18n="filterAll">الكل</button>
+          <button type="button" class="filter-chip active" data-filter="all" data-i18n="filterAll">السور (114)</button>
+          <button type="button" class="filter-chip" data-filter="juz" data-i18n="filterJuz">الأجزاء (30)</button>
+          <button type="button" class="filter-chip" data-filter="bookmarked" data-i18n="filterBookmarked">العلامات</button>
           <button type="button" class="filter-chip" data-filter="meccan" data-i18n="filterMeccan">مكية</button>
           <button type="button" class="filter-chip" data-filter="medinan" data-i18n="filterMedinan">مدنية</button>
-          <button type="button" class="filter-chip" data-filter="bookmarked" data-i18n="filterBookmarked">المفضلة</button>
         </div>
 
         <div class="surah-list" id="surahList"></div>
@@ -148,7 +158,6 @@
       </header>
 
       <div class="screen-body">
-        <!-- Daily Goal Card -->
         <div class="goal-card">
           <div class="goal-ring-wrap">
             <svg viewBox="0 0 100 100" class="goal-ring">
@@ -180,7 +189,6 @@
           </div>
         </div>
 
-        <!-- Last Tarteel-ML Scoring Snapshot -->
         <div class="section-card">
           <div class="section-card-head">
             <h3 data-i18n="mlMetricsTitle">تحليل آخر تلاوة (Tarteel-ML)</h3>
@@ -193,7 +201,6 @@
           </div>
         </div>
 
-        <!-- Mistakes Review List (Tarteel Signature Feature) -->
         <div class="section-card">
           <div class="section-card-head">
             <h3 data-i18n="mistakesTitle">سجل الأخطاء للمراجعة</h3>
@@ -214,16 +221,16 @@
 
       <div class="screen-body">
         <div class="section-card">
-          <h3 class="group-title" data-i18n="appearanceGroup">المظهر والخط</h3>
+          <h3 class="group-title" data-i18n="appearanceGroup">ورق المصحف والخط</h3>
 
           <div class="theme-picker" role="group" aria-label="اختيار المظهر">
             <button type="button" class="theme-opt active" data-theme-opt="warm">
               <span class="swatch swatch-warm"></span>
-              <span data-i18n="themeWarm">ورق مصحفي</span>
+              <span data-i18n="themeWarm">مصحف المدينة</span>
             </button>
             <button type="button" class="theme-opt" data-theme-opt="light">
               <span class="swatch swatch-light"></span>
-              <span data-i18n="themeLight">أبيض نقي</span>
+              <span data-i18n="themeLight">ورق أبيض</span>
             </button>
             <button type="button" class="theme-opt" data-theme-opt="dark">
               <span class="swatch swatch-dark"></span>
@@ -234,9 +241,9 @@
           <div class="setting-row">
             <div>
               <strong data-i18n="fontSizeLabel">حجم خط المصحف</strong>
-              <span class="muted" id="fontSizeVal">28px</span>
+              <span class="muted" id="fontSizeVal">23px</span>
             </div>
-            <input type="range" id="fontSizeSlider" min="21" max="38" step="1" value="28">
+            <input type="range" id="fontSizeSlider" min="18" max="34" step="1" value="23">
           </div>
         </div>
 
@@ -262,8 +269,8 @@
 
           <div class="setting-row">
             <div>
-              <strong data-i18n="autoAdvanceLabel">الانتقال التلقائي للآية التالية</strong>
-              <span class="muted" data-i18n="autoAdvanceSub">التقدم تلقائياً فور إتمام قراءة الآية</span>
+              <strong data-i18n="autoAdvanceLabel">الانتقال وتقليب الصفحة تلقائياً</strong>
+              <span class="muted" data-i18n="autoAdvanceSub">يتقدم للآية والصفحة التالية فور إتمام القراءة</span>
             </div>
             <input type="checkbox" class="switch" id="autoAdvanceToggle" checked>
           </div>
@@ -271,7 +278,7 @@
           <div class="setting-row">
             <div>
               <strong data-i18n="keepAwakeLabel">إبقاء الشاشة مضاءة أثناء التلاوة</strong>
-              <span class="muted" data-i18n="keepAwakeSub">يمنع انطفاء الشاشة أثناء المراجعة</span>
+              <span class="muted" data-i18n="keepAwakeSub">يمنع انطفاء الشاشة أثناء القراءة والمراجعة</span>
             </div>
             <input type="checkbox" class="switch" id="keepAwakeToggle" checked>
           </div>
@@ -300,8 +307,8 @@
         </div>
 
         <div class="about-box">
-          <strong>ترتيل ML — Tarteel Android v1.0.0</strong>
-          <p class="muted" data-i18n="aboutDesc">مبني على بيانات القرآن الكاملة وخوارزميات التقييم من TarteelAI/tarteel-ml ويعمل بكامل القرآن دون اتصال بالإنترنت.</p>
+          <strong>ترتيل ML — المصحف الورقي v1.1.0</strong>
+          <p class="muted" data-i18n="aboutDesc">مصحف المدينة المنورة (604 صفحة) يعمل 100% دون إنترنت مع خوارزميات التعرف الصوتي من TarteelAI/tarteel-ml.</p>
         </div>
       </div>
     </section>
@@ -309,14 +316,14 @@
     <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
     <nav class="bottom-nav" role="tablist" aria-label="التنقل السفلي">
       <button type="button" class="bnav-btn active" data-screen="mushaf" role="tab" aria-selected="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
         </svg>
         <span data-i18n="navMushaf">المصحف</span>
       </button>
       <button type="button" class="bnav-btn" data-screen="surahs" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="8" y1="6" x2="21" y2="6"/>
           <line x1="8" y1="12" x2="21" y2="12"/>
           <line x1="8" y1="18" x2="21" y2="18"/>
@@ -324,22 +331,48 @@
           <line x1="3" y1="12" x2="3.01" y2="12"/>
           <line x1="3" y1="18" x2="3.01" y2="18"/>
         </svg>
-        <span data-i18n="navSurahs">السور</span>
+        <span data-i18n="navSurahs">الفهرس</span>
       </button>
       <button type="button" class="bnav-btn" data-screen="progress" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
         </svg>
         <span data-i18n="navProgress">الإحصائيات</span>
       </button>
       <button type="button" class="bnav-btn" data-screen="settings" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
         <span data-i18n="navSettings">الإعدادات</span>
       </button>
     </nav>
+  </div>
+
+  <!-- ==================== PAGE / JUZ QUICK JUMP SHEET ==================== -->
+  <div class="sheet-backdrop" id="pageJumpBackdrop" hidden>
+    <div class="bottom-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 data-i18n="jumpSheetTitle">الانتقال إلى صفحة المصحف (1 – 604)</h3>
+        <button type="button" class="sheet-close" id="closePageJumpBtn">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="page-scrubber-box">
+          <div class="scrubber-readout">
+            <strong id="scrubberPageVal">صفحة ١</strong>
+            <span id="scrubberSurahPreview">سورة الفاتحة — الجزء ١</span>
+          </div>
+          <input type="range" id="pageScrubberSlider" min="1" max="604" value="1">
+          <div class="page-direct-row">
+            <input type="number" id="pageDirectInput" min="1" max="604" value="1" class="search-input" placeholder="رقم الصفحة (1-604)">
+            <button type="button" class="primary-btn" id="confirmPageJumpBtn" data-i18n="goToPage">انتقال</button>
+          </div>
+        </div>
+        <p class="muted small-note" data-i18n="quickJuzJump">انتقال سريع للأجزاء (1 – 30):</p>
+        <div class="juz-quick-grid" id="juzQuickGrid"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== VOICE SEARCH / DISCOVERY BOTTOM SHEET ==================== -->
@@ -382,6 +415,7 @@
   <div class="mobile-toast" id="mobileToast" role="status" hidden></div>
 
   <script src="data/surahs.js"></script>
+  <script src="data/mushaf-meta.js"></script>
   <script src="mobile.js"></script>
 </body>
 </html>

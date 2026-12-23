@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_MAIN="${SCRIPT_DIR}/app/src/main"
 BUILD_DIR="${SCRIPT_DIR}/build"
-OUT_APK="${BUILD_DIR}/Tarteel-ML-v1.0.0.apk"
+OUT_APK="${BUILD_DIR}/Tarteel-ML-v1.1.0.apk"
 
 ANDROID_SDK="${ANDROID_HOME:-/opt/android-sdk}"
 BUILD_TOOLS_DIR="$(ls -d "${ANDROID_SDK}"/build-tools/* 2>/dev/null | sort -V | tail -n 1)"
@@ -39,8 +39,8 @@ mkdir -p "${BUILD_DIR}/compiled_res" "${BUILD_DIR}/gen" "${BUILD_DIR}/classes" "
   --java "${BUILD_DIR}/gen" \
   --min-sdk-version 24 \
   --target-sdk-version 35 \
-  --version-code 1 \
-  --version-name "1.0.0" \
+  --version-code 2 \
+  --version-name "1.1.0" \
   "${BUILD_DIR}/compiled_res/res.zip"
 
 # 3. Compile Java sources (compatible with Android D8 bytecode)
